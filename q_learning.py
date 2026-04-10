@@ -31,7 +31,7 @@ R = np.array([[0,1,0,0,0,0,0,0,0,0,0,0],
               [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
               [0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
-              [0, 0, 1, 0, 0, 0, 1000, 1, 0, 0, 0, 0],
+              [0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0],
               [0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],
               [0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0],
               [0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0],
@@ -39,20 +39,26 @@ R = np.array([[0,1,0,0,0,0,0,0,0,0,0,0],
               [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0]
               ])
 
-Q = np.array(np.zeros([12, 12]))
+def q_learning_algorithm():
+    Q = np.array(np.zeros([12, 12]))
 
-for i in range(1000):
-    current_state = np.random.randint(0,12)
-    playable_actions = []
-    for j in range(12):
-        if R[current_state, j] > 0:
-            playable_actions.append(j)
-    next_state = np.random.choice(playable_actions)
-    TD = R[current_state, next_state] + gamma * Q[next_state, np.argmax(Q[next_state,])] - Q[current_state, next_state]
-    Q[current_state, next_state] += alpha * TD
+    for i in range(1000):
+        current_state = np.random.randint(0, 12)
+        playable_actions = []
+        for j in range(12):
+            if R[current_state, j] > 0:
+                playable_actions.append(j)
+        next_state = np.random.choice(playable_actions)
+        TD = R[current_state, next_state] + gamma * Q[next_state, np.argmax(Q[next_state,])] - Q[
+            current_state, next_state]
+        Q[current_state, next_state] += alpha * TD
+    return Q
 
 
-print(Q.astype(int))
+
+
+
+
 
 state_to_location = {
     state: location for location, state in location_to_state.items()
@@ -70,5 +76,23 @@ def route(starting_location, ending_location):
         starting_location = next_location
     return route
 
+end_location = 'G'
+end_state = location_to_state[end_location]
+saved_R = R[end_state, end_state]
+R[end_state, end_state] = 1000
+Q = q_learning_algorithm()
+print(Q.astype(int))
+
 print('Route:')
-print(route('E', 'G'))
+print(route('E', end_location))
+R[end_state, end_state] = saved_R
+
+end_location = 'H'
+end_state = location_to_state[end_location]
+saved_R = R[end_state, end_state]
+R[end_state, end_state] = 1000
+Q = q_learning_algorithm()
+print(Q.astype(int))
+print('Route:')
+print(route('B', end_location))
+R[end_state, end_state] = saved_R
